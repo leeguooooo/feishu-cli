@@ -116,7 +116,7 @@ func Init(cfgFile string) error {
 // Get returns the current configuration
 func Get() *Config {
 	if cfg == nil {
-		return &Config{
+		defaultCfg := &Config{
 			Platform: PlatformFeishu,
 			Export: ExportConfig{
 				AssetsDir: "./assets",
@@ -125,6 +125,8 @@ func Get() *Config {
 				UploadImages: true,
 			},
 		}
+		_ = normalizeConfig(defaultCfg)
+		return defaultCfg
 	}
 	return cfg
 }

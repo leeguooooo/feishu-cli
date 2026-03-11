@@ -59,6 +59,7 @@ var exportMarkdownCmd = &cobra.Command{
 			DownloadImages: downloadImages,
 			AssetsDir:      assetsDir,
 			DocumentID:     documentID,
+			WebBaseURL:     config.ResolveWebBaseURL(config.Get()),
 			FrontMatter:    frontMatter,
 			Highlight:      highlight,
 			ExpandMentions: expandMentions,

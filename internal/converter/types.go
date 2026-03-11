@@ -2,6 +2,8 @@ package converter
 
 import "fmt"
 
+const defaultWebBaseURL = "https://feishu.cn"
+
 // BlockType represents Feishu block types
 type BlockType int
 
@@ -97,6 +99,7 @@ type ConvertOptions struct {
 	AssetsDir           string
 	UploadImages        bool
 	DocumentID          string
+	WebBaseURL          string
 	DegradeDeepHeadings bool // 为 true 时，Heading 7-9 输出为粗体段落而非 ######
 	FrontMatter         bool // 为 true 时，导出时添加 YAML front matter
 	Highlight           bool // 为 true 时，导出文本颜色和背景色为 HTML span

@@ -988,7 +988,7 @@ func (c *BlockToMarkdown) convertBitable(block *larkdocx.Block) (string, error) 
 		token = *block.Bitable.Token
 	}
 
-	baseURL := docBaseURL()
+	baseURL := c.webBaseURL()
 	return fmt.Sprintf("[Bitable: %s](%s/base/%s)\n", token, baseURL, token), nil
 }
 
@@ -1002,8 +1002,15 @@ func (c *BlockToMarkdown) convertSheet(block *larkdocx.Block) (string, error) {
 		token = *block.Sheet.Token
 	}
 
-	baseURL := docBaseURL()
+	baseURL := c.webBaseURL()
 	return fmt.Sprintf("[Sheet: %s](%s/sheets/%s)\n", token, baseURL, token), nil
+}
+
+func (c *BlockToMarkdown) webBaseURL() string {
+	if c.options.WebBaseURL != "" {
+		return c.options.WebBaseURL
+	}
+	return defaultWebBaseURL
 }
 
 func (c *BlockToMarkdown) convertChatCard(block *larkdocx.Block) (string, error) {

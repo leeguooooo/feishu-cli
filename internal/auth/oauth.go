@@ -16,25 +16,25 @@ import (
 	"os"
 	"strings"
 	"time"
-
-	"github.com/riba2534/feishu-cli/internal/config"
 )
 
 const (
-	DefaultPort  = 9768
-	CallbackPath = "/callback"
+	DefaultPort    = 9768
+	CallbackPath   = "/callback"
+	DefaultBaseURL = "https://open.feishu.cn"
+	DefaultAuthURL = "https://accounts.feishu.cn/open-apis/authen/v1/authorize"
 )
 
 // LoginOptions 登录选项
 type LoginOptions struct {
-	Port        int
-	Manual      bool // 强制手动粘贴模式
-	NoManual    bool // 强制本地回调模式
-	AppID       string
-	AppSecret   string
-	BaseURL     string // API 地址
-	AuthBaseURL string
-	Scopes      string // OAuth scope，空格分隔
+	Port      int
+	Manual    bool // 强制手动粘贴模式
+	NoManual  bool // 强制本地回调模式
+	AppID     string
+	AppSecret string
+	BaseURL   string // API 地址
+	AuthURL   string // 完整 OAuth authorize URL
+	Scopes    string // OAuth scope，空格分隔
 }
 
 // tokenResponse 飞书 token 端点响应
@@ -90,14 +90,13 @@ func buildAuthURL(opts LoginOptions) (state, redirectURI, authURL string, err er
 	state = hex.EncodeToString(stateBytes)
 
 	redirectURI = fmt.Sprintf("http://127.0.0.1:%d%s", opts.Port, CallbackPath)
-	authBaseURL := opts.AuthBaseURL
-	if authBaseURL == "" {
-		authBaseURL = config.ResolveAuthBaseURL(nil)
+	authURL = opts.AuthURL
+	if authURL == "" {
+		authURL = DefaultAuthURL
 	}
-	authAuthorizeURL := config.ResolveOAuthAuthorizeURL(&config.Config{AuthBaseURL: authBaseURL})
 
 	authURL = fmt.Sprintf("%s?client_id=%s&redirect_uri=%s&response_type=code&state=%s",
-		authAuthorizeURL,
+		authURL,
 		url.QueryEscape(opts.AppID),
 		url.QueryEscape(redirectURI),
 		url.QueryEscape(state),
@@ -118,10 +117,10 @@ func Login(opts LoginOptions) (*TokenStore, error) {
 	}
 
 	if opts.BaseURL == "" {
-		opts.BaseURL = config.ResolveAPIBaseURL(nil)
+		opts.BaseURL = DefaultBaseURL
 	}
-	if opts.AuthBaseURL == "" {
-		opts.AuthBaseURL = config.ResolveAuthBaseURL(nil)
+	if opts.AuthURL == "" {
+		opts.AuthURL = DefaultAuthURL
 	}
 
 	state, redirectURI, authURL, err := buildAuthURL(opts)

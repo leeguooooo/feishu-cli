@@ -2,10 +2,8 @@ package auth
 
 import (
 	"fmt"
-	"strings"
-
-	"github.com/riba2534/feishu-cli/internal/config"
 	"os"
+	"strings"
 )
 
 // logf 输出日志到 stderr，避免污染 stdout 的 JSON 输出
@@ -43,7 +41,7 @@ func ResolveUserAccessToken(flagValue, configValue, appID, appSecret, baseURL st
 		// access_token 过期，尝试刷新
 		if token.IsRefreshTokenValid() {
 			if strings.TrimSpace(baseURL) == "" {
-				baseURL = config.ResolveAPIBaseURL(nil)
+				baseURL = DefaultBaseURL
 			}
 			logf("[自动刷新] Access Token 已过期，正在刷新...")
 			newToken, refreshErr := RefreshAccessToken(token.RefreshToken, appID, appSecret, baseURL)

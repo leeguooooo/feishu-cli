@@ -14,6 +14,17 @@ func resetConfig() {
 	viper.Reset()
 }
 
+func writeTempConfig(t *testing.T, content string) string {
+	t.Helper()
+
+	tmpDir := t.TempDir()
+	configFile := filepath.Join(tmpDir, "config.yaml")
+	if err := os.WriteFile(configFile, []byte(content), 0600); err != nil {
+		t.Fatalf("创建配置文件失败: %v", err)
+	}
+	return configFile
+}
+
 func TestInit_WithEnvVariables(t *testing.T) {
 	resetConfig()
 
@@ -25,7 +36,7 @@ func TestInit_WithEnvVariables(t *testing.T) {
 		os.Unsetenv("FEISHU_APP_SECRET")
 	}()
 
-	err := Init("")
+	err := Init(writeTempConfig(t, ""))
 	if err != nil {
 		t.Fatalf("Init() 返回错误: %v", err)
 	}
@@ -52,7 +63,7 @@ func TestInit_DefaultValues(t *testing.T) {
 	os.Unsetenv("FEISHU_DEBUG")
 	os.Unsetenv("FEISHU_USER_ACCESS_TOKEN")
 
-	err := Init("")
+	err := Init(writeTempConfig(t, ""))
 	if err != nil {
 		t.Fatalf("Init() 返回错误: %v", err)
 	}
@@ -195,7 +206,7 @@ func TestValidate_Success(t *testing.T) {
 		os.Unsetenv("FEISHU_APP_SECRET")
 	}()
 
-	if err := Init(""); err != nil {
+	if err := Init(writeTempConfig(t, "")); err != nil {
 		t.Fatalf("Init() 返回错误: %v", err)
 	}
 
@@ -347,7 +358,7 @@ func TestInit_UserAccessToken(t *testing.T) {
 	os.Setenv("FEISHU_USER_ACCESS_TOKEN", "test_user_token")
 	defer os.Unsetenv("FEISHU_USER_ACCESS_TOKEN")
 
-	err := Init("")
+	err := Init(writeTempConfig(t, ""))
 	if err != nil {
 		t.Fatalf("Init() 返回错误: %v", err)
 	}
@@ -364,7 +375,7 @@ func TestInit_BaseURLFromEnv(t *testing.T) {
 	os.Setenv("FEISHU_BASE_URL", "https://custom.lark.com")
 	defer os.Unsetenv("FEISHU_BASE_URL")
 
-	err := Init("")
+	err := Init(writeTempConfig(t, ""))
 	if err != nil {
 		t.Fatalf("Init() 返回错误: %v", err)
 	}
@@ -428,7 +439,7 @@ func TestInit_DebugFromEnv(t *testing.T) {
 	os.Setenv("FEISHU_DEBUG", "true")
 	defer os.Unsetenv("FEISHU_DEBUG")
 
-	err := Init("")
+	err := Init(writeTempConfig(t, ""))
 	if err != nil {
 		t.Fatalf("Init() 返回错误: %v", err)
 	}

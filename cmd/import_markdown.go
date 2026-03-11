@@ -548,6 +548,7 @@ func phase1CreateBlocks(
 			options := converter.ConvertOptions{
 				UploadImages: uploadImages,
 				DocumentID:   documentID,
+				WebBaseURL:   config.ResolveWebBaseURL(config.Get()),
 			}
 
 			conv := converter.NewMarkdownToBlock([]byte(seg.content), options, basePath)

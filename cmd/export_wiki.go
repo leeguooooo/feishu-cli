@@ -87,6 +87,7 @@ var exportWikiCmd = &cobra.Command{
 			DocumentID:     node.ObjToken,
 			DownloadImages: downloadImages,
 			AssetsDir:      assetsDir,
+			WebBaseURL:     config.ResolveWebBaseURL(config.Get()),
 		}
 
 		conv := converter.NewBlockToMarkdown(blocks, options)

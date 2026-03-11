@@ -138,6 +138,7 @@ func addContentMarkdown(documentID, blockID, contentData, basePath string, uploa
 	opts := converter.ConvertOptions{
 		DocumentID:   documentID,
 		UploadImages: uploadImages,
+		WebBaseURL:   config.ResolveWebBaseURL(config.Get()),
 	}
 	conv := converter.NewMarkdownToBlock([]byte(contentData), opts, basePath)
 	result, err := conv.ConvertWithTableData()
